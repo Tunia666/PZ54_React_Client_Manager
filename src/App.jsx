@@ -25,17 +25,41 @@ export default function App() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [query, setQuery] = useState("");
+  const [onlyActive, setOnlyActive] = useState(false);
 
-  // TODO 1: проверка полей и добавление нового клиента
   const handleAdd = (event) => {
     event.preventDefault();
+
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    if (!trimmedName || !trimmedEmail) return;
+
+    const newClient = {
+      id: crypto.randomUUID(),
+      name: trimmedName,
+      email: trimmedEmail,
+      active: true,
+    };
+    setClients((prev) => [...prev, newClient]);
+    setName("");
+    setEmail("");
   };
-  // TODO 2: удаление клиента по id через filter
-  const handleRemove = (id) => {};
-  // TODO 3: изменение статуса через map и новый объект
-  const toggleStatus = (id) => {};
-  // TODO 4: поиск по имени через filter и includes
-  const visibleClients = clients;
+  const handleRemove = (id) => {
+    setClients((prev) => prev.filter((client) => client.id !== id));
+  };
+  const toggleStatus = (id) => {
+    setClients((prev) =>
+      prev.map((client) =>
+        client.id === id ? { ...client, active: !client.active } : client
+      )
+    );
+  };
+  const normalizedQuery = query.trim().toLowerCase();
+  const visibleClients = clients.filter(
+    (client) =>
+      (!onlyActive || client.active) &&
+      client.name.toLowerCase().includes(normalizedQuery)
+  );
 
   return (
     <main className="shell">
@@ -78,6 +102,15 @@ export default function App() {
               placeholder="Начните вводить имя"
             />
           </div>
+          <label>
+            <input
+              type="checkbox"
+              checked={onlyActive}
+              onChange={(event) => setOnlyActive(event.target.checked)}
+              style={{ width: "auto" }}
+            />
+            {" Только активные"}
+          </label>
           <span className="pill">Всего клиентов: {clients.length}</span>
         </div>
         <div aria-live="polite">
