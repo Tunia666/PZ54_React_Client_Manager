@@ -1,5 +1,6 @@
 import { useState } from "react";
 import ClientCard from "./components/ClientCard.jsx";
+
 const initialClients = [
   {
     id: "1",
@@ -20,26 +21,51 @@ const initialClients = [
     active: true,
   },
 ];
+
 export default function App() {
   const [clients, setClients] = useState(initialClients);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [query, setQuery] = useState("");
 
-  // TODO 1: проверка полей и добавление нового клиента
   const handleAdd = (event) => {
     event.preventDefault();
+    const cleanName = name.trim();
+    const cleanEmail = email.trim();
+
+    if (!cleanName || !cleanEmail) return;
+
+    const newClient = {
+      id: String(Date.now()),
+      name: cleanName,
+      email: cleanEmail,
+      active: true,
+    };
+
+    setClients((prev) => [...prev, newClient]);
+    setName("");
+    setEmail("");
   };
-  // TODO 2: удаление клиента по id через filter
-  const handleRemove = (id) => {};
-  // TODO 3: изменение статуса через map и новый объект
-  const toggleStatus = (id) => {};
-  // TODO 4: поиск по имени через filter и includes
-  const visibleClients = clients;
+
+  const handleRemove = (id) => {
+    setClients((prev) => prev.filter((client) => client.id !== id));
+  };
+
+  const toggleStatus = (id) => {
+    setClients((prev) =>
+      prev.map((client) =>
+        client.id === id ? { ...client, active: !client.active } : client
+      )
+    );
+  };
+
+  const visibleClients = clients.filter((client) =>
+    client.name.toLowerCase().includes(query.trim().toLowerCase())
+  );
 
   return (
     <main className="shell">
-      <p className="eyebrow"></p>
+      <p className="eyebrow">CRM</p>
       <h1>Client Manager</h1>
       <p className="lead">
         Добавляйте клиентов, ищите по имени и управляйте статусом.
