@@ -1,5 +1,6 @@
 import { useState } from "react";
 import ClientCard from "./components/ClientCard.jsx";
+
 const initialClients = [
   {
     id: "1",
@@ -20,22 +21,58 @@ const initialClients = [
     active: true,
   },
 ];
+
 export default function App() {
   const [clients, setClients] = useState(initialClients);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [query, setQuery] = useState("");
+  const [onlyActive, setOnlyActive] = useState(false);
 
   // TODO 1: проверка полей и добавление нового клиента
   const handleAdd = (event) => {
     event.preventDefault();
+
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+
+    if (!trimmedName || !trimmedEmail) return;
+
+    const newClient = {
+      id: crypto.randomUUID(),
+      name: trimmedName,
+      email: trimmedEmail,
+      active: true,
+    };
+
+    setClients((prev) => [...prev, newClient]);
+    setName("");
+    setEmail("");
   };
+
   // TODO 2: удаление клиента по id через filter
-  const handleRemove = (id) => {};
+  const handleRemove = (id) => {
+    setClients((prev) => prev.filter((client) => client.id !== id));
+  };
+
   // TODO 3: изменение статуса через map и новый объект
-  const toggleStatus = (id) => {};
-  // TODO 4: поиск по имени через filter и includes
-  const visibleClients = clients;
+  const toggleStatus = (id) => {
+    setClients((prev) =>
+      prev.map((client) =>
+        client.id === id ? { ...client, active: !client.active } : client
+      )
+    );
+  };
+
+  // TODO 4: поиск по имени через filter и includes (+ фильтр только активных)
+  const visibleClients = clients.filter((client) => {
+    const matchesName = client.name
+      .toLowerCase()
+      .includes(query.toLowerCase().trim());
+    const matchesActive = onlyActive ? client.active : true;
+
+    return matchesName && matchesActive;
+  });
 
   return (
     <main className="shell">
@@ -78,6 +115,14 @@ export default function App() {
               placeholder="Начните вводить имя"
             />
           </div>
+          <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
+            <input
+              type="checkbox"
+              checked={onlyActive}
+              onChange={(e) => setOnlyActive(e.target.checked)}
+            />
+            Только активные
+          </label>
           <span className="pill">Всего клиентов: {clients.length}</span>
         </div>
         <div aria-live="polite">
