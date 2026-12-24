@@ -25,17 +25,44 @@ export default function App() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [query, setQuery] = useState("");
+  const [activeOnly, setActiveOnly] = useState(false);
 
   // TODO 1: проверка полей и добавление нового клиента
   const handleAdd = (event) => {
     event.preventDefault();
+    const clientName = name.trim();
+    const clientEmail = email.trim();
+    if (!clientName || !clientEmail) return;
+
+    const newClient = {
+      id: crypto.randomUUID(),
+      name: clientName,
+      email: clientEmail,
+      active: true,
+    };
+    setClients((previous) => [...previous, newClient]);
+    setName("");
+    setEmail("");
   };
   // TODO 2: удаление клиента по id через filter
-  const handleRemove = (id) => {};
+  const handleRemove = (id) => {
+    setClients((previous) => previous.filter((client) => client.id !== id));
+  };
   // TODO 3: изменение статуса через map и новый объект
-  const toggleStatus = (id) => {};
+  const toggleStatus = (id) => {
+    setClients((previous) =>
+      previous.map((client) =>
+        client.id === id ? { ...client, active: !client.active } : client,
+      ),
+    );
+  };
   // TODO 4: поиск по имени через filter и includes
-  const visibleClients = clients;
+  const search = query.trim().toLowerCase();
+  const visibleClients = clients.filter(
+    (client) =>
+      client.name.toLowerCase().includes(search) &&
+      (!activeOnly || client.active),
+  );
 
   return (
     <main className="shell">
@@ -54,6 +81,7 @@ export default function App() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Фамилия Имя"
+              required
             />
           </div>
           <div className="field">
@@ -64,12 +92,13 @@ export default function App() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="client@example.com"
+              required
             />
           </div>
           <button type="submit">Добавить</button>
         </form>
         <div className="toolbar" style={{ marginTop: 26 }}>
-          <div className="field" style={{ flex: 1, minWidth: 220 }}>
+          <div className="field" style={{ flex: 1, minWidth: "min(220px, 100%)" }}>
             <label htmlFor="search">Поиск по имени</label>
             <input
               id="search"
@@ -78,6 +107,14 @@ export default function App() {
               placeholder="Начните вводить имя"
             />
           </div>
+          <label className="active-filter">
+            <input
+              type="checkbox"
+              checked={activeOnly}
+              onChange={(event) => setActiveOnly(event.target.checked)}
+            />
+            Только активные
+          </label>
           <span className="pill">Всего клиентов: {clients.length}</span>
         </div>
         <div aria-live="polite">

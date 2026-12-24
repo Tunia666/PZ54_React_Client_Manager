@@ -187,3 +187,18 @@ h2 {
     flex-direction: column;
   }
 }
+.active-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.active-filter input {
+  width: auto;
+  margin: 0;
+  accent-color: #6555e8;
+}
+.client-row > div:first-child {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
